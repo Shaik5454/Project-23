@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Habit Tracker</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+body{
+    background:linear-gradient(120deg,#134e5e,#71b280);
+    color:white;
+    padding:30px;
+}
+h1{text-align:center;margin-bottom:20px;}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:#111;
+    padding:25px;
+    border-radius:15px;
+}
+
+.add-habit{
+    display:flex;
+    margin-bottom:20px;
+}
+.add-habit input{
+    flex:1;
+    padding:10px;
+    border:none;
+    border-radius:8px 0 0 8px;
+}
+.add-habit button{
+    padding:10px 15px;
+    border:none;
+    background:#00e676;
+    border-radius:0 8px 8px 0;
+    font-weight:bold;
+}
+
+.habit{
+    background:#222;
+    padding:10px;
+    margin-top:10px;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+}
+
+button.done{
+    background:#00e676;
+    border:none;
+    padding:5px 10px;
+    border-radius:6px;
+}
+
+/* Heatmap */
+.heatmap{
+    margin-top:25px;
+}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(30, 1fr);
+    gap:5px;
+    margin-top:10px;
+}
+.day{
+    width:20px;
+    height:20px;
+    background:#333;
+    border-radius:4px;
+}
+.level-1{background:#9be9a8;}
+.level-2{background:#40c463;}
+.level-3{background:#30a14e;}
+.level-4{background:#216e39;}
+</style>
+</head>
+
+<body>
+
+<h1>🔥 Habit Tracker</h1>
+
+<div class="container">
+
+    <div class="add-habit">
+        <input id="habitInput" placeholder="New Habit...">
+        <button onclick="addHabit()">Add</button>
+    </div>
+
+    <div id="habitList"></div>
+
+    <div class="heatmap">
+        <h2>Last 30 Days</h2>
+        <div class="grid" id="heatmap"></div>
+    </div>
+</div>
+
+<script>
+let habits = JSON.parse(localStorage.getItem("habits")) || [];
+let history = JSON.parse(localStorage.getItem("history")) || {};
+
+function save(){
+    localStorage.setItem("habits",JSON.stringify(habits));
+    localStorage.setItem("history",JSON.stringify(history));
+}
+
+// Add habit
+function addHabit(){
+    const input=document.getElementById("habitInput");
+    if(!input.value) return;
+    habits.push(input.value);
+    input.value="";
+    save();
+    renderHabits();
+}
+
+// Mark done
+function markDone(habit){
+    const today=new Date().toISOString().slice(0,10);
+    if(!history[today]) history[today]=0;
+    history[today]++;
+    save();
+    renderHeatmap();
+}
+
+function renderHabits(){
+    const list=document.getElementById("habitList");
+    list.innerHTML="";
+    habits.forEach(h=>{
+        const div=document.createElement("div");
+        div.className="habit";
+        div.innerHTML=`${h} <button class="done" onclick="markDone('${h}')">Done</button>`;
+        list.appendChild(div);
+    });
+}
+
+// Heatmap
+function renderHeatmap(){
+    const grid=document.getElementById("heatmap");
+    grid.innerHTML="";
+
+    for(let i=29;i>=0;i--){
+        const date=new Date();
+        date.setDate(date.getDate()-i);
+        const key=date.toISOString().slice(0,10);
+        const count=history[key]||0;
+
+        let level=Math.min(count,4);
+
+        const div=document.createElement("div");
+        div.className="day level-"+level;
+        grid.appendChild(div);
+    }
+}
+
+renderHabits();
+renderHeatmap();
+</script>
+
+</body>
+</html>
